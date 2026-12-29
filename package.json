@@ -1,0 +1,27 @@
+{
+  "name": "choumao-helper",
+  "version": "1.0.0",
+  "private": true,
+  "description": "臭猫小助手 · 在手机上从视频提取 MP3、编排节目和现场播放",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://cozy-cannoli-9432e5.netlify.app/",
+  "repository": "github:cblks/choumao-helper",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && node scripts/preview.mjs",
+    "test": "node --test",
+    "format": "prettier --write src scripts/*.mjs test public/*.html public/*.css"
+  },
+  "dependencies": {
+    "@zip.js/zip.js": "2.31.0",
+    "mediabunny": "1.66.8",
+    "wasm-media-encoders": "0.7.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "fake-indexeddb": "6.2.9",
+    "prettier": "3.10.3"
+  }
+}

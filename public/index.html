@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f6ef" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="臭猫小助手" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>臭猫小助手</title>
+    <link rel="manifest" href="./app.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+    <link rel="icon" href="./icon-192.png" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./shows.css" />
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" /></symbol>
+        <symbol id="share" viewBox="0 0 24 24">
+          <path d="M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2" />
+        </symbol>
+        <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" /></symbol>
+        <symbol id="help" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.4 9a2.65 2.65 0 1 1 4 2.4c-1 .65-1.4 1.15-1.4 2.1M12 17h.01" />
+        </symbol>
+        <symbol id="lock" viewBox="0 0 24 24">
+          <rect x="5" y="10" width="14" height="11" rx="3" />
+          <path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3" />
+        </symbol>
+        <symbol id="film" viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="16" rx="3" />
+          <path d="m10 9 5 3-5 3Z" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" /></symbol>
+        <symbol id="listIcon" viewBox="0 0 24 24">
+          <path d="M3 5h17M3 10h10M3 15h6m9 2V10l4-1" />
+          <ellipse cx="15.5" cy="18" rx="2.6" ry="2.2" />
+        </symbol>
+        <symbol id="noteIcon" viewBox="0 0 24 24">
+          <path d="M8 17V6l12-3v11M8 10l12-3" />
+          <ellipse cx="5.2" cy="18" rx="3" ry="2.5" />
+          <ellipse cx="17" cy="15" rx="3" ry="2.5" />
+        </symbol>
+        <symbol id="downIcon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+        <symbol id="moreIcon" viewBox="0 0 24 24">
+          <path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5" />
+        </symbol>
+        <symbol id="gripIcon" viewBox="0 0 24 24">
+          <path d="M9 5h.1M15 5h.1M9 12h.1M15 12h.1M9 19h.1M15 19h.1" stroke-width="3" />
+        </symbol>
+        <symbol id="playIcon" viewBox="0 0 24 24">
+          <path d="M7 4.7v14.6L19 12Z" fill="currentColor" />
+        </symbol>
+        <symbol id="pauseIcon" viewBox="0 0 24 24">
+          <path d="M8 5v14M16 5v14" stroke-width="4" />
+        </symbol>
+        <symbol id="prevIcon" viewBox="0 0 24 24">
+          <path d="M5 5v14M19 5 8 12l11 7Z" fill="currentColor" />
+        </symbol>
+        <symbol id="nextIcon" viewBox="0 0 24 24">
+          <path d="M19 5v14M5 5l11 7-11 7Z" fill="currentColor" />
+        </symbol>
+        <symbol id="slotIcon" viewBox="0 0 24 24">
+          <rect x="4" y="4" width="16" height="16" rx="4" />
+          <path d="M12 8v8m-4-4h8" />
+        </symbol>
+      </defs>
+    </svg>
+    <main>
+      <header>
+        <div class="brand">
+          <img src="./icon-180.png" alt="" />
+          臭猫小助手
+        </div>
+        <button class="plain" id="helpBtn">
+          <svg><use href="#help" /></svg>
+          使用帮助
+        </button>
+      </header>
+      <nav class="switcher" aria-label="工具">
+        <button id="convertTab" aria-pressed="true" aria-controls="converter">
+          <svg><use href="#film" /></svg>
+          视频转音频
+        </button>
+        <button id="showTab" aria-pressed="false" aria-controls="shows">
+          <svg><use href="#listIcon" /></svg>
+          节目音乐单
+        </button>
+      </nav>
+      <div id="converter">
+        <div class="intro">
+          <h1>视频转音频</h1>
+          <p>从视频中提取声音，保存为 MP3</p>
+        </div>
+        <section class="card" aria-label="视频转音频">
+          <input id="picker" type="file" accept="video/*,.mp4,.mov,.m4v" hidden />
+          <div id="start">
+            <img
+              class="art"
+              src="./kittens.webp"
+              width="960"
+              height="915"
+              alt="橘白猫和黑白猫一起捧着绿色磁带"
+              draggable="false"
+              fetchpriority="high"
+            />
+            <button id="choose" class="action">
+              <svg><use href="#plus" /></svg>
+              选择视频
+            </button>
+            <p class="formats">支持 MP4、MOV、M4V</p>
+          </div>
+          <div id="editor" hidden>
+            <div class="file">
+              <div class="badge">
+                <svg><use href="#film" /></svg>
+              </div>
+              <div class="filename">
+                <b id="sourceName"></b>
+                <span id="sourceSize"></span>
+              </div>
+              <button class="plain" id="change">更换</button>
+            </div>
+            <label for="rename">音频名称</label>
+            <div class="input">
+              <input
+                id="rename"
+                type="text"
+                autocomplete="off"
+                maxlength="96"
+                enterkeyhint="done"
+                placeholder="输入音频名称"
+              />
+              <span>.mp3</span>
+            </div>
+            <button class="action" id="convert">
+              转换为 MP3
+              <svg><use href="#arrow" /></svg>
+            </button>
+            <div id="working" hidden>
+              <div class="line">
+                <span role="status" id="stage"></span>
+                <strong id="percent"></strong>
+              </div>
+              <progress max="100" value="0"></progress>
+              <button class="plain" id="cancel">取消转换</button>
+            </div>
+            <div id="result" hidden>
+              <div class="line done">
+                <span>
+                  <svg><use href="#check" /></svg>
+                  转换完成
+                </span>
+                <span id="resultSize"></span>
+              </div>
+              <audio controls preload="metadata" id="player"></audio>
+              <button class="action" id="save">
+                <svg><use href="#share" /></svg>
+                <span id="saveLabel">保存或分享</span>
+              </button>
+              <div class="subactions">
+                <a id="download">下载 MP3</a>
+                <button class="plain" id="again">再转一个</button>
+              </div>
+              <button id="sendToShow" class="soft">
+                <svg><use href="#listIcon" /></svg>
+                加入节目音乐单
+              </button>
+              <details id="wechatHelp">
+                <summary>分享时找不到微信？</summary>
+                <p>在分享菜单的应用图标一行向左滑，点“更多”查找微信。</p>
+                <p>
+                  如果没有微信，先把 MP3 “存储到文件”。再进入微信聊天，点“＋” →
+                  “文件”，从手机文件中选择刚保存的 MP3 发送。
+                </p>
+              </details>
+            </div>
+            <p id="error" role="alert" hidden></p>
+          </div>
+        </section>
+      </div>
+      <section id="shows" hidden aria-label="节目音乐单">
+        <div class="showHead">
+          <button id="switchShow" aria-label="切换或新建节目单">
+            <span id="showName">我的节目单</span>
+            <svg><use href="#downIcon" /></svg>
+          </button>
+          <button id="showMenu" class="sq" aria-label="管理节目单">
+            <svg><use href="#moreIcon" /></svg>
+          </button>
+        </div>
+        <div class="stats">
+          <span id="showCount">正在读取节目单…</span>
+          <span id="stored"></span>
+        </div>
+        <div class="showActions">
+          <button id="importMedia" class="action">
+            <svg><use href="#plus" /></svg>
+            导入音乐或视频
+          </button>
+          <button id="newSlot" class="soft">
+            <svg><use href="#slotIcon" /></svg>
+            先占位
+          </button>
+        </div>
+        <div id="showBusy" hidden>
+          <div class="line">
+            <span id="showWork" role="status"></span>
+            <button id="stopImport" class="plain">取消</button>
+          </div>
+          <progress id="importBar" max="100" value="0"></progress>
+        </div>
+        <div class="emptyShow" id="emptyShow" hidden>
+          <img src="./kittens.webp" alt="" />
+          <h2>第一个节目是什么？</h2>
+          <p>
+            有音乐就直接导入，还没收到的节目
+            <br />
+            可以先填名称，留好位置。
+          </p>
+        </div>
+        <ol id="rows" aria-label="节目顺序"></ol>
+        <p id="orderHelp" hidden>按住左侧六个点拖动排序，点 ··· 可插入节目</p>
+        <div id="deck" hidden>
+          <div class="now">
+            <strong id="nowTitle"></strong>
+            <button id="mode"></button>
+          </div>
+          <div class="timeline">
+            <span id="elapsed">0:00</span>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              value="0"
+              step="0.1"
+              id="seek"
+              aria-label="调整播放进度"
+            />
+            <span id="total">0:00</span>
+          </div>
+          <div class="transport">
+            <button id="prev" aria-label="上一首">
+              <svg><use href="#prevIcon" /></svg>
+            </button>
+            <button id="toggle" aria-label="播放">
+              <svg><use href="#playIcon" /></svg>
+            </button>
+            <button id="next" aria-label="下一首">
+              <svg><use href="#nextIcon" /></svg>
+            </button>
+          </div>
+        </div>
+        <audio id="music" playsinline preload="metadata"></audio>
+        <input
+          type="file"
+          hidden
+          id="mediaFiles"
+          multiple
+          accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.mp4,.mov,.m4v"
+        />
+        <input type="file" hidden id="backupFile" accept=".zip,application/zip" />
+      </section>
+      <footer>
+        <p>
+          <svg><use href="#lock" /></svg>
+          在本机转换，视频不会上传
+        </p>
+        <div id="offline" role="status">正在准备离线使用…</div>
+      </footer>
+    </main>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <form method="dialog"><button value="close" class="close" aria-label="关闭">×</button></form>
+      <h2 id="guideTitle">使用帮助</h2>
+      <h3>怎样按节目顺序放音乐？</h3>
+      <p>
+        切到“节目音乐单”，点顶部名称可新建或切换节目单。点“导入音乐或视频”可多选文件，视频会自动提取声音。也可以先占位，收到音乐后点“补音乐”。
+      </p>
+      <h3>临时加节目或换音乐怎么做？</h3>
+      <p>
+        按住节目左边的六个点拖动排序，或点该行的“···”插入、替换、改名或移动。默认播完一首就停，点播放器右上角可以更换模式。演出时请保持页面在前台。
+      </p>
+      <h3>节目单保存在哪里？</h3>
+      <p>
+        节目单和音乐保存在当前设备的这个应用里。请固定从同一个主屏幕图标打开，Safari
+        和主屏幕应用的数据可能不互通。点节目单名称旁的“···”可备份或恢复，清理网站数据前请先备份。
+      </p>
+      <h3>如何在 iPhone 上安装？</h3>
+      <p>
+        用 Safari 打开网址，轻点分享按钮
+        <svg><use href="#share" /></svg>
+        ，选择“添加到主屏幕”。如果没看到，请向下滑动或点“更多”。
+      </p>
+      <h3>怎样离线使用？</h3>
+      <p>
+        安装后，联网从主屏幕打开一次，等到出现“已可离线使用”。如果手机清理了缓存，重新联网打开即可。
+      </p>
+      <h3>怎么把视频转成 MP3？</h3>
+      <p>
+        先将微信视频保存到“照片”或“文件”。选择视频后，输入名称并转换。请保持页面在前台，较长的视频建议先剪短。
+      </p>
+      <h3>音频保存到哪里？</h3>
+      <p>
+        点“保存或分享”后选“存储到文件”。也可以点“下载
+        MP3”，再到浏览器下载列表里找。默认名称是“臭猫”，轻点名称就能改。
+      </p>
+      <h3>怎样发给微信好友？</h3>
+      <p>
+        在分享菜单的应用列表里点“更多”查找微信。如果找不到，先存储到“文件”，再打开微信聊天，点“＋” →
+        “文件”，从手机文件中选择刚保存的 MP3。
+      </p>
+      <a class="credits" href="./licenses.txt" target="_blank" rel="noopener">开源组件与许可</a>
+    </dialog>
+  </body>
+</html>
