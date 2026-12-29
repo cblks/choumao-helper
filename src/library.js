@@ -1,3 +1,5 @@
+import { rowMode } from './playback.js';
+
 export const uid = () => crypto.randomUUID();
 export const makeShow = (name) => ({ id: uid(), name, rows: [], rev: 0, mode: 0 });
 const wait = (req) =>
@@ -16,7 +18,12 @@ export async function openLibrary() {
   };
   db = await wait(req);
   db.onversionchange = () => db.close();
-  return wait(db.transaction('shows').objectStore('shows').getAll());
+  const shows = await wait(db.transaction('shows').objectStore('shows').getAll());
+  // 只在内存中补齐旧节目单的播放模式，打开时不改写任何文件。
+  for (const show of shows) {
+    for (const row of show.rows) row.mode = rowMode(row, show.mode);
+  }
+  return shows;
 }
 export async function loadSounds(show) {
   const store = db.transaction('sounds').objectStore('sounds');
@@ -36,7 +43,11 @@ export async function persist(show, changes = new Map(), remove = false) {
   const data = await Promise.all(
     [...changes].map(async ([id, blob]) => [id, blob ? await blob.arrayBuffer() : null]),
   );
-  const next = { ...show, rev: show.rev + 1 };
+  const next = {
+    ...show,
+    rows: show.rows.map((row) => ({ ...row, mode: rowMode(row, show.mode) })),
+    rev: show.rev + 1,
+  };
   return new Promise((ok, no) => {
     const tx = db.transaction(['shows', 'sounds'], 'readwrite');
     const shows = tx.objectStore('shows'),

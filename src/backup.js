@@ -1,3 +1,4 @@
+import { rowMode } from './playback.js';
 import { makeShow, uid } from './library.js';
 import {
   ZipWriter,
@@ -35,7 +36,7 @@ export async function backup(show, sounds, update) {
   });
   const rows = [];
   for (const [i, row] of show.rows.entries()) {
-    const r = { name: row.name };
+    const r = { name: row.name, mode: rowMode(row, show.mode) };
     if (row.type) {
       const b = sounds.get(row.id);
       if (!b) throw Error('有一首音乐无法读取，请先替换后再备份。');
@@ -82,7 +83,7 @@ export async function restore(file, probe, update) {
     if ([0, 1, 2].includes(data.mode)) show.mode = data.mode;
     for (const [i, entry] of data.rows.entries()) {
       if (typeof entry.name !== 'string' || !entry.name.trim()) invalid();
-      const row = { id: uid(), name: entry.name.slice(0, 96) };
+      const row = { id: uid(), name: entry.name.slice(0, 96), mode: rowMode(entry, show.mode) };
       if (entry.file) {
         const item = files.get(entry.file);
         if (

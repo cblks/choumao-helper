@@ -38,7 +38,7 @@ async function duration(blob) {
 test('ZIP 往返保留同名曲目、原始音频、占位、顺序和播放模式', async () => {
   const show = makeShow('汇演:上午场');
   show.mode = 2;
-  show.rows = [track(), { id: uid(), name: '待补的舞蹈' }, track()];
+  show.rows = [{ ...track(), mode: 0 }, { id: uid(), name: '待补的舞蹈', mode: 1 }, track()];
   const sounds = new Map([
     [show.rows[0].id, await silence(11025)],
     [show.rows[2].id, await silence(22050)],
@@ -48,6 +48,10 @@ test('ZIP 往返保留同名曲目、原始音频、占位、顺序和播放模�
   const copy = await restore(file, duration, noop);
   assert.notEqual(copy.show.id, show.id);
   assert.equal(copy.show.mode, 2);
+  assert.deepEqual(
+    copy.show.rows.map((r) => r.mode),
+    [0, 1, 2],
+  );
   assert.equal(copy.sounds.size, 2);
   assert.deepEqual(
     copy.show.rows.map((r) => r.name),
@@ -92,7 +96,7 @@ test('本机保存后能重读，过期页面写入会回滚，删除音乐可�
     await (await loadSounds(saved)).get(row.id).arrayBuffer(),
     await sound.arrayBuffer(),
   );
-  const slot = { id: row.id, name: row.name };
+  const slot = { id: row.id, name: row.name, mode: 0 };
   const next = await persist({ ...saved, rows: [slot] }, new Map([[row.id, null]]));
   assert.equal((await loadSounds(saved)).size, 0);
   assert.deepEqual(next.rows, [slot]);

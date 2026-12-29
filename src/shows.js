@@ -1,8 +1,9 @@
+import { STOP, LOOP, modes, rowMode, slot, withMusic, neighbor, afterEnd } from './playback.js';
 import { convertAudio } from './convert.js';
 import { backup, restore } from './backup.js';
 import { uid, makeShow, openLibrary, loadSounds, persist } from './library.js';
 const $ = (id) => document.getElementById(id);
-const modes = ['单曲播完停止', '顺序播放', '单曲循环'];
+
 const icon = (id) => '<svg aria-hidden="true"><use href="#' + id + '"/></svg>';
 const pad = (n) => String(n).padStart(2, '0');
 const clock = (n) =>
@@ -211,7 +212,7 @@ const update = (patch, changes) => guarded(() => commit(patch, changes));
 function insertSlot(at) {
   edit('先填节目名称', '', '例如 小兔乖乖', (name) => {
     const rows = show.rows.slice(),
-      row = { name, id: uid() };
+      row = { name, id: uid(), mode: STOP };
     rows.splice(at, 0, row);
     guarded(async () => {
       await commit({ rows });
@@ -325,6 +326,7 @@ function rowMenu(r) {
   const i = step(r);
   startSheet(pad(i + 1) + '  ' + r.name);
   option(sounds.has(r.id) ? '替换音乐，保留节目名' : '补上音乐', () => pick(i, r.id), 'good');
+  option('播放模式 · ' + modes[rowMode(r)], () => chooseMode(r));
   option('修改节目名称', () =>
     edit('节目名称', r.name, '输入节目名称', (name) =>
       update({ rows: show.rows.map((x) => (x.id === r.id ? { ...x, name } : x)) }),
@@ -335,9 +337,9 @@ function rowMenu(r) {
   if (show.rows.length > 1) option('移动到指定位置', () => pickPosition(i));
   if (sounds.has(r.id))
     option('只移除音乐，保留位置', () =>
-      confirmDelete('移除这首音乐？', '节目名和顺序会保留，之后可以重新补音乐。', () =>
+      confirmDelete('移除这首音乐？', '节目名、位置和播放模式会保留，之后可以重新补音乐。', () =>
         update(
-          { rows: show.rows.map((x) => (x.id === r.id ? { id: x.id, name: x.name } : x)) },
+          { rows: show.rows.map((x) => (x.id === r.id ? slot(x) : x)) },
           new Map([[r.id, null]]),
         ),
       ),
@@ -379,16 +381,22 @@ function draw() {
     grip.onpointerdown = (e) => startDrag(e, item, i);
     grip.oncontextmenu = (e) => e.preventDefault();
     const num = el('span', 'number', pad(i + 1));
-    const info = el('button', 'songInfo');
-    info.append(
-      el('b', '', r.name),
+    const info = el('div', 'songInfo');
+    const title = btn(r.name, 'songTitle', () => rowMenu(r));
+    const details = el('div', 'songDetails');
+    const mode = rowMode(r);
+    const setting = btn(modes[mode] + ' ▾', 'rowMode', () => chooseMode(r));
+    setting.dataset.mode = String(mode);
+    setting.setAttribute('aria-label', r.name + '，播放模式，' + modes[mode]);
+    details.append(
       el(
         'small',
         has ? '' : 'pending',
         has ? clock(r.duration) : r.type ? '需重新补音乐' : '待补音乐',
       ),
+      setting,
     );
-    info.onclick = () => rowMenu(r);
+    info.append(title, details);
     const play = has
       ? btn('播放 ' + r.name, 'playRow', () => toggleSong(r.id), 'playIcon')
       : btn('补音乐', 'fillSlot', () => {
@@ -462,12 +470,8 @@ function startDrag(e, item, i) {
 }
 
 // 播放器只在有音乐的节目之间切换，跳过占位。
-function playable() {
-  return show.rows.filter((r) => sounds.has(r.id));
-}
-function neighbor(dir) {
-  const list = playable();
-  return list[list.findIndex((r) => r.id === current) + dir];
+function adjacent(dir) {
+  return neighbor(show.rows, sounds, current, dir);
 }
 function unload() {
   audio.pause();
@@ -482,6 +486,7 @@ function cue(id) {
   if (current === id && !audio.error) return;
   unload();
   current = id;
+  audio.loop = rowMode(show.rows.find((r) => r.id === id)) === LOOP;
   musicUrl = URL.createObjectURL(sounds.get(id));
   audio.src = musicUrl;
   audio.load();
@@ -511,7 +516,7 @@ function syncPlayer() {
       play.innerHTML = icon(on ? 'pauseIcon' : 'playIcon');
       play.setAttribute(
         'aria-label',
-        (on ? '暂停 ' : '播放 ') + item.querySelector('b').textContent,
+        (on ? '暂停 ' : '播放 ') + item.querySelector('.songTitle').textContent,
       );
     }
   }
@@ -519,12 +524,14 @@ function syncPlayer() {
   const idx = show.rows.findIndex((r) => r.id === current);
   if (idx === -1) return;
   $('nowTitle').textContent = pad(idx + 1) + '  ' + show.rows[idx].name;
-  $('mode').textContent = modes[show.mode] + ' ▾';
-  audio.loop = show.mode === 2;
+  const mode = rowMode(show.rows[idx]);
+  $('mode').textContent = modes[mode] + ' ▾';
+  $('mode').setAttribute('aria-label', '当前节目播放模式，' + modes[mode]);
+  audio.loop = mode === LOOP;
   $('toggle').innerHTML = icon(playing ? 'pauseIcon' : 'playIcon');
   $('toggle').setAttribute('aria-label', playing ? '暂停' : '播放');
-  $('prev').disabled = !neighbor(-1);
-  $('next').disabled = !neighbor(1);
+  $('prev').disabled = !adjacent(-1);
+  $('next').disabled = !adjacent(1);
   syncTime();
 }
 function playSong(id) {
@@ -545,9 +552,10 @@ function toggleSong(id) {
   else playSong(id);
 }
 function skip(dir) {
-  const r = neighbor(dir);
+  const r = adjacent(dir);
   if (!r) return;
-  if (audio.paused) {
+  // 下一首是现场开播键，上一首在暂停时仍可用于预选。
+  if (dir < 0 && audio.paused) {
     cue(r.id);
     syncPlayer();
   } else playSong(r.id);
@@ -562,29 +570,48 @@ $('seek').oninput = (e) => {
   if (current && Number.isFinite(audio.duration)) audio.currentTime = Number(e.target.value);
   syncTime();
 };
-$('mode').onclick = () => {
-  if (locked) return tell('请等导入完成。');
-  startSheet('播放模式', '顺序播放会跳过还没有音乐的节目，播到最后一首就停。');
-  modes.forEach((name, mode) =>
-    option(
-      (mode === show.mode ? '✓  ' : '') + name,
-      () => update({ mode }),
-      mode === show.mode ? 'good' : '',
-    ),
+function chooseMode(row) {
+  if (locked || !row) return;
+  const selected = rowMode(row);
+  startSheet(
+    pad(step(row) + 1) + '  ' + row.name,
+    '只设置这个节目。切到下一首时，会自动用下一首的设置。',
   );
-};
+  const hints = [
+    '结束后等你点「下一首」',
+    '播完自动接下一首，跳过空位',
+    '一直重复，直到暂停或切歌',
+  ];
+  modes.forEach((name, mode) => {
+    const choice = option(
+      name,
+      () => {
+        if (mode === selected) return;
+        const rows = show.rows.map((r) => (r.id === row.id ? { ...r, mode } : r));
+        update({ rows });
+      },
+      'modeChoice' + (selected === mode ? ' good' : ''),
+    );
+    choice.append(el('small', '', hints[mode]));
+    if (selected === mode) {
+      choice.setAttribute('aria-current', 'true');
+      choice.append(el('span', 'modeCheck', '✓'));
+    }
+  });
+}
+$('mode').onclick = () => chooseMode(show?.rows.find((r) => r.id === current));
 for (const name of ['play', 'pause', 'loadedmetadata']) audio.addEventListener(name, syncPlayer);
 audio.ontimeupdate = syncTime;
 audio.onended = () => {
-  if (!current) return;
-  const next = neighbor(1);
-  if (show.mode === 1 && next) {
-    playSong(next.id);
-    reveal(next.id);
+  if (!current || !audio.ended) return;
+  const target = afterEnd(show, sounds, current);
+  if (target) {
+    playSong(target.id);
+    reveal(target.id);
   } else {
     audio.currentTime = 0;
     syncPlayer();
-    tell(next ? '本首已结束，点下一首的播放键开始。' : '本首已结束');
+    tell(adjacent(1) ? '本首已结束，点「下一首」开始下个节目。' : '本首已结束');
   }
 };
 audio.onerror = () => {
@@ -720,7 +747,7 @@ function importFiles(files, at, id = null) {
           !stem || /^[0-9a-f]{24,}$/i.test(stem)
             ? '节目 ' + pad(at + added + 1)
             : stem.slice(0, 96);
-        const row = { id: id || uid(), name: id ? rows[at].name : name, type: blob.type, duration };
+        const row = withMusic(id ? rows[at] : { id: uid(), name, mode: STOP }, blob.type, duration);
         rows.splice(at + added, id ? 1 : 0, row);
         await commit({ rows }, new Map([[row.id, blob]]));
         last = row.id;
@@ -761,7 +788,9 @@ function exportAll() {
     const link = URL.createObjectURL(file);
     startSheet(
       '备份已准备好',
-      '包含 ' + show.rows.length + ' 个节目的顺序、空位和音乐。请将 ZIP 文件保存到“文件”中。',
+      '包含 ' +
+        show.rows.length +
+        ' 个节目的顺序、播放模式、空位和音乐。请将 ZIP 文件保存到“文件”中。',
     );
     const download = el('a', 'option good', '下载备份 ZIP');
     download.href = link;
