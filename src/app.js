@@ -1,5 +1,6 @@
 import { convertAudio } from './convert.js';
 import './shows.js';
+import './likes.js';
 
 const $ = (id) => document.getElementById(id);
 let source = null,

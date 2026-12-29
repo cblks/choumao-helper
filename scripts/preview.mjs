@@ -1,3 +1,4 @@
+import { previewLikes } from './preview-likes.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
 
@@ -16,6 +17,7 @@ const types = {
 const port = Number(process.env.PORT || 4173);
 createServer((req, res) => {
   const path = req.url.split('?')[0];
+  if (path === '/.netlify/functions/likes') return previewLikes(req, res, port);
   const file = path === '/' ? 'index.html' : path.slice(1);
   if (!files.has(file) || !['HEAD', 'GET'].includes(req.method)) {
     res.writeHead(404).end();

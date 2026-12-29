@@ -35,6 +35,7 @@ self.addEventListener('message', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
+  if (new URL(req.url).pathname.startsWith('/.netlify/functions/')) return;
   const key =
     req.mode === 'navigate' && !new URL(req.url).pathname.endsWith('licenses.txt')
       ? './index.html'

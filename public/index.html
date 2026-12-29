@@ -77,10 +77,21 @@
           <img src="./icon-180.png" alt="" />
           臭猫小助手
         </div>
-        <button class="plain" id="helpBtn">
-          <svg><use href="#help" /></svg>
-          使用帮助
-        </button>
+        <div class="headerActions">
+          <button id="likeBtn" type="button" aria-label="给臭猫小助手点赞">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M20.7 4.9a5.65 5.65 0 0 0-8 0l-.7.7-.7-.7a5.66 5.66 0 0 0-8 8L12 21l8.7-8.1a5.65 5.65 0 0 0 0-8Z"
+              />
+            </svg>
+            <span id="likeLabel">点赞</span>
+            <span id="likeCount"></span>
+          </button>
+          <button class="plain" id="helpBtn" aria-label="使用帮助">
+            <svg><use href="#help" /></svg>
+            <span>帮助</span>
+          </button>
+        </div>
       </header>
       <nav class="switcher" aria-label="工具">
         <button id="convertTab" aria-pressed="true" aria-controls="converter">
@@ -274,6 +285,7 @@
         <div id="offline" role="status">正在准备离线使用…</div>
       </footer>
     </main>
+    <div class="notice" id="likeNotice" role="status"></div>
     <dialog id="guide" aria-labelledby="guideTitle">
       <form method="dialog"><button value="close" class="close" aria-label="关闭">×</button></form>
       <h2 id="guideTitle">使用帮助</h2>
@@ -289,6 +301,10 @@
       <p>
         节目单和音乐保存在当前设备的这个应用里。请固定从同一个主屏幕图标打开，Safari
         和主屏幕应用的数据可能不互通。点节目单名称旁的“···”可备份或恢复，清理网站数据前请先备份。
+      </p>
+      <h3>爱心旁的数字是什么？</h3>
+      <p>
+        这是大家给臭猫小助手点的赞。联网轻点一次就好，不用登录。点赞时只发送随机编号，同一浏览器只计一次。换设备、换浏览器或清除网站数据后可能重复计数。离线时显示上次看到的赞数。
       </p>
       <h3>如何在 iPhone 上安装？</h3>
       <p>

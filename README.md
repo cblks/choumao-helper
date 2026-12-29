@@ -56,6 +56,12 @@
 > [!IMPORTANT]
 > 节目单保存在当前设备的浏览器或主屏幕应用里，不会自动跨设备同步。微信、Safari 和主屏幕应用的数据可能彼此独立。切换入口、清理网站数据或卸载前，请先备份。ZIP 含有实际音频，请妥善保管。
 
+## 给小助手点个赞
+
+点右上角的爱心即可支持项目，无需登录。数字是累计赞数，同一浏览器只计一次。换设备、换浏览器或清除网站数据后可能重复计数，赞数仅供参考。
+
+打开页面时会读取公共总数，点爱心后才会发送一个随机编号。服务端保存该编号的摘要来去重，不接收节目单和音视频。离线时可以查看上次读到的总数，联网后才能点赞。
+
 ## 常见问题
 
 <details>
@@ -81,7 +87,7 @@
 
 ## 本地开发
 
-准备 **Node.js 22 或更高版本** 和 npm。应用是纯前端静态站点，无需配置后端、数据库服务或 API 密钥。
+准备 **Node.js 22.12 或更高版本** 和 npm。音频转换、节目单和备份都在浏览器完成。可选的点赞统计使用 Netlify Functions 和 Blobs，本地预览无需配置密钥。
 
 ```sh
 git clone https://github.com/cblks/choumao-helper.git
@@ -94,7 +100,7 @@ npm start
 
 | 命令 | 用途 |
 | --- | --- |
-| `npm test` | 用静音 MP3 和模拟 IndexedDB 验证备份、恢复、存储和冲突处理 |
+| `npm test` | 用静音 MP3 和模拟 IndexedDB 验证备份、恢复、存储和冲突处理，并验证点赞去重 |
 | `npm run build` | 生成可部署的 `dist/` 目录，包含离线缓存清单与第三方许可 |
 | `npm run format` | 使用 Prettier 格式化前端代码、构建脚本和测试 |
 
@@ -108,10 +114,13 @@ npm start
 | [src/shows.js](src/shows.js) | 节目单编辑、拖动排序、批量导入和播放控制 |
 | [src/library.js](src/library.js) · [backup.js](src/backup.js) | IndexedDB 事务、ZIP 导出与恢复 |
 | [src/offline.js](src/offline.js) · [scripts/](scripts/) | Service Worker、版本化缓存、构建与本机预览 |
+| [src/likes.js](src/likes.js) · [server/likes.mjs](server/likes.mjs) | 爱心按钮与匿名计数，写入冲突时读取最新版本重试 |
 
 ### 部署自己的站点
 
 执行 `npm ci` 和 `npm run build`，将 **`dist/` 里的文件** 发布到支持 HTTPS 的静态托管服务。使用 Netlify 时，构建命令填 `npm run build`，发布目录填 `dist`。不要直接双击 HTML 文件，离线缓存需要 HTTPS 或本机开发环境。
+
+如果需要公共点赞统计，在 Netlify 上从仓库构建，或用 Netlify CLI 部署，保留 [netlify.toml](netlify.toml) 以及 `netlify/functions/`。只上传静态目录时没有计数接口，收到 404 后爱心会隐藏。线上计数存放在站点级的 `choumao-likes-v1` 中，后续部署沿用。本地 `npm start` 的计数文件位于 `node_modules/.cache/choumao/`，与线上相互独立。预览和正式部署应使用不同的存储空间。
 
 如需公开部署，请先确认插画授权或替换 `public/kittens.webp`。本页二维码指向原站点，制作自己的说明页时记得同步替换链接和二维码。
 

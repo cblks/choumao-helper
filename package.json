@@ -7,14 +7,17 @@
   "license": "MIT",
   "homepage": "https://cozy-cannoli-9432e5.netlify.app/",
   "repository": "github:cblks/choumao-helper",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "npm run build && node scripts/preview.mjs",
     "test": "node --test",
-    "format": "prettier --write src scripts/*.mjs test public/*.html public/*.css"
+    "format": "prettier --write src server netlify/functions scripts/*.mjs test public/*.html public/*.css"
   },
   "dependencies": {
+    "@netlify/blobs": "11.1.15",
     "@zip.js/zip.js": "2.31.0",
     "mediabunny": "1.66.8",
     "wasm-media-encoders": "0.7.0"
